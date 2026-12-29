@@ -10,7 +10,7 @@ MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "best_model.pkl"
 @lru_cache(maxsize=1)
 def get_model():
     if not MODEL_PATH.is_file():
-        raise FileNotFoundError("Train the notebook and export models/best_model.pkl first.")
+        raise FileNotFoundError("Run python train.py to create models/best_model.pkl.")
     return joblib.load(MODEL_PATH)
 
 

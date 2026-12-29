@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decision threshold · Heart dataset</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172e32;background:#f5f5ee;font:16px/1.5 system-ui,sans-serif}main{width:min(900px,92%);margin:44px auto}
+header{border-top:2px solid #174844;display:flex;justify-content:space-between;padding:13px 0;font-weight:650;gap:12px;flex-wrap:wrap}
+a{color:#0b655b;text-underline-offset:3px}h1{font:normal clamp(40px,6vw,68px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:25px 0 12px}
+p{max-width:70ch;color:#43565b;margin:8px 0 22px}article{padding:clamp(14px,4vw,34px);border-radius:20px;background:white;border:1px solid #cedad4}
+label{display:flex;justify-content:space-between;align-items:center;font-weight:650;font-size:19px}output{font-size:28px;font-variant-numeric:tabular-nums}
+input{width:100%;accent-color:#00695e;cursor:pointer;height:34px;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0}
+.cell{background:#daf0e8;padding:clamp(10px,2vw,20px);border-radius:12px}.miss{background:#ffe7d2}
+.cell b{display:block;font:normal 46px/1.15 Georgia,serif}.cell span{font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.stats b{display:block;font-size:clamp(19px,3vw,28px);font-variant-numeric:tabular-nums}
+button{border:1px solid #276660;border-radius:18px;color:#16514b;background:white;padding:7px 15px;cursor:pointer;font:inherit}
+button:hover{background:#edfaf5}button:focus-visible,input:focus-visible{outline:3px solid #196ab4}footer{margin-top:22px;font-size:14px}
+@media(max-width:440px){main{margin:20px auto}.stats{font-size:13px}.cell span{font-size:12px}label{font-size:16px}}
+</style></head>
+<body><main><header><span>Heart dataset / Model lab</span><a href="https://github.com/Ishank2301/CodeAlpha_DiseasePredictionfromMedicalData">View source ↗</a></header>
+<h1>Move the decision threshold</h1>
+<p>Explore how a logistic regression model classifies held-out examples. A score at or above the threshold counts as class 1. Raise it to see which errors change.</p>
+<article>
+<label for="cut">Class 1 threshold <output id="value" for="cut">50%</output></label>
+<input type="range" id="cut" min="5" max="95" step="5" value="50" disabled>
+<button type="button" id="reset" disabled>Reset to 50%</button>
+<div id="results" aria-live="polite" aria-atomic="true">
+<div class="grid">
+<div class="cell"><b id="tn">–</b>True negatives<br><span>Actual 0 · Predicted 0</span></div>
+<div class="cell miss"><b id="fp">–</b>False positives<br><span>Actual 0 · Predicted 1</span></div>
+<div class="cell miss"><b id="fn">–</b>False negatives<br><span>Actual 1 · Predicted 0</span></div>
+<div class="cell"><b id="tp">–</b>True positives<br><span>Actual 1 · Predicted 1</span></div>
+</div>
+<div class="stats"><div>Accuracy<b id="acc">–</b></div><div>Precision<b id="prec">–</b></div><div>Recall<b id="rec">–</b></div></div>
+</div></article>
+<footer><strong id="source">Loading aggregate counts…</strong>
+<p>Exact duplicates were removed before a stratified split with seed 42. Scaling was fitted on the training set. This is one educational evaluation. It cannot establish clinical validity or provide personal risk estimates.</p></footer>
+<script>
+const byId = id => document.getElementById(id)
+const cut = byId('cut'), reset = byId('reset')
+const ratio = (correct, total) => total ? (100*correct/total).toFixed(1)+'%' : 'N/A'
+async function start(){
+ const response = await fetch('./counts.json')
+ if (!response.ok) throw Error()
+ const data = await response.json()
+ if (data.rows.length !== 19 || !data.rows.every((r,i)=>r.percent===5*(i+1) && r.tp+r.tn+r.fp+r.fn===data.test)) throw Error()
+ function render(){
+  const row = data.rows.find(r=>r.percent===Number(cut.value))
+  const {tp,tn,fp,fn} = row
+  byId('value').textContent = row.percent+'%'
+  for (const key of ['tn','fp','fn','tp']) byId(key).textContent = row[key]
+  byId('acc').textContent = ratio(tp+tn,data.test)
+  byId('prec').textContent = ratio(tp,tp+fp)
+  byId('rec').textContent = ratio(tp,tp+fn)
+ }
+ byId('source').textContent = data.source+' source rows · '+data.train+' training examples · '+data.test+' test examples'
+ cut.addEventListener('input',render)
+ reset.addEventListener('click',()=>{cut.value=50;render()})
+ cut.disabled=reset.disabled=false
+ render()
+}
+start().catch(()=>{byId('source').textContent='Counts unavailable. Reload the page or run python train.py and serve the demo directory over HTTP.'})
+</script></main></body></html>

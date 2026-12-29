@@ -1,7 +1,21 @@
 # Heart Disease Prediction Using Machine Learning
 
-Local research demo only. Install `python -m pip install -r requirements.txt`, train and export a trusted checkpoint to `models/best_model.pkl`, then run `streamlit run app.py`. No environment variables are required. The repository excludes the checkpoint. Use synthetic inputs only.
+**[Live Demo](https://ishank2301.github.io/CodeAlpha_DiseasePredictionfromMedicalData/)** · Adjust a decision threshold and inspect aggregate counts from the held-out set. The public site accepts no patient data. Use this project for education only.
 
+## Reproduce the demo
+
+In a Python 3.11 virtual environment, run the following from the project root. The app uses pandas, scikit-learn, joblib and Streamlit. No environment variables or external services are required.
+
+```sh
+python -m pip install -r requirements-app.txt
+python train.py
+python -m unittest -v test_training
+python -m http.server 8000 --bind 127.0.0.1 --directory demo
+```
+
+Visit [localhost](http://127.0.0.1:8000/). The script drops exact duplicates, then stratifies 302 unique rows into 241 training and 61 test examples with seed 42. A scaler and logistic regression are fitted on the training set. The site uses only `demo/index.html` and aggregate `demo/counts.json`. The test set is small and repeatedly viewing its metrics is exploratory. It cannot establish clinical validity.
+
+To try a fictional example locally, run `python -m streamlit run app.py` after training. Only load a checkpoint you generated yourself. The trained pipeline is ignored by Git. The original notebook and its broader environment are separate from the app setup.
 
 ## Overview
 
@@ -78,72 +92,6 @@ The following classification algorithms were trained and compared:
 
 ---
 
-## Model Performance
+## Notebook and model lab
 
-| Model               |   Accuracy | Precision | Recall | F1 Score |
-| ------------------- | ---------: | --------: | -----: | -------: |
-| Logistic Regression | **80.33%** |    80.00% | 84.85% |   82.35% |
-| SVM                 |     77.05% |    77.14% | 81.82% |   79.41% |
-| Random Forest       |     75.41% |    76.47% | 78.79% |   77.61% |
-| XGBoost             |     72.13% |    73.53% | 75.76% |   74.63% |
-
-### Best Performing Model
-
-**Logistic Regression**
-
-Accuracy: **80.33%**
-
-The Logistic Regression model achieved the highest overall performance on the test set and was selected as the final deployment model.
-
----
-
-## Technologies Used
-
-* Python
-* Pandas
-* NumPy
-* Matplotlib
-* Seaborn
-* Scikit-Learn
-* XGBoost
-* Joblib
-
----
-
-## Project Structure
-
-```text
-Heart-Disease-Prediction/
-│
-├── models/
-│   └── best_model.pkl
-│
-├── notebooks/
-│   └── Heart_Disease_Prediction.ipynb
-│
-├── src/
-│   ├── preprocess.py
-│   └── predict.py
-│
-├── app.py
-├── requirements.txt
-├── README.md
-└── .gitignore
-```
-
----
-
-## Future Improvements
-
-* Hyperparameter Optimization
-* Feature Selection
-* Cross Validation
-* Streamlit Deployment
-* Explainable AI using SHAP
-* Ensemble Learning Approaches
-
----
-
-## Results
-
-The project successfully demonstrates the use of machine learning techniques for predicting heart disease risk using clinical attributes. Logistic Regression emerged as the most effective model among the evaluated algorithms, achieving an accuracy of 80.33%.
+The notebook explores multiple classifiers. The reproducible demo uses logistic regression and reports the confusion matrix for thresholds from 5% through 95%. Scores refer to the dataset labels and do not estimate individual health risk.
