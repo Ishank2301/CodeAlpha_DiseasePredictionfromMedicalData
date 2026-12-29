@@ -1,16 +1,22 @@
+from functools import lru_cache
 from pathlib import Path
 
 import joblib
 
 from src.preprocess import preprocess_input
 
-MODEL_PATH = Path("models/best_model.pkl")
+MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "best_model.pkl"
 
-model = joblib.load(MODEL_PATH)
+@lru_cache(maxsize=1)
+def get_model():
+    if not MODEL_PATH.is_file():
+        raise FileNotFoundError("Train the notebook and export models/best_model.pkl first.")
+    return joblib.load(MODEL_PATH)
 
 
 def predict_heart_disease(patient_data):
 
+    model = get_model()
     processed_data = preprocess_input(patient_data)
 
     prediction = model.predict(processed_data)[0]

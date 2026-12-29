@@ -1,5 +1,8 @@
 # Heart Disease Prediction Using Machine Learning
 
+Local research demo only. Install `python -m pip install -r requirements.txt`, train and export a trusted checkpoint to `models/best_model.pkl`, then run `streamlit run app.py`. No environment variables are required. The repository excludes the checkpoint. Use synthetic inputs only.
+
+
 ## Overview
 
 This project aims to predict the likelihood of heart disease in patients using machine learning techniques and clinical health indicators.

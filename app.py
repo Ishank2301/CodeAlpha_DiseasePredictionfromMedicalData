@@ -127,7 +127,11 @@ with center_col:
 
 if prediction_button:
     with st.spinner("🏥 Analyzing patient data..."):
-        prediction, probability = predict_heart_disease(patient_data)
+        try:
+            prediction, probability = predict_heart_disease(patient_data)
+        except (FileNotFoundError, ValueError, OSError):
+            st.error("Model unavailable. Install a compatible local checkpoint before using this research demo.")
+            st.stop()
 
     st.markdown("---")
 
