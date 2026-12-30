@@ -1,8 +1,23 @@
 # Heart Disease Prediction Using Machine Learning
 
-**[Live Demo](https://ishank2301.github.io/CodeAlpha_DiseasePredictionfromMedicalData/)** · Adjust a decision threshold and inspect aggregate counts from the held-out set. The public site accepts no patient data. Use this project for education only.
+**[Live Demo](https://ishank-model-evaluation.vercel.app/)** | [Database health](https://ishank-model-evaluation.vercel.app/api/health) | [Sample evaluation](https://ishank-model-evaluation.vercel.app/api/evaluation?percent=50)
 
-## Reproduce the demo
+Move the threshold slider to compare aggregate counts, accuracy, precision and recall on a held-out set of 61 examples. The public application provides no individual predictions. It is an educational model evaluation.
+
+## Run the production service locally
+
+Use Python 3.11 in a virtual environment. From the repository root, run these commands with a fresh release directory.
+
+```sh
+python -m pip install -r requirements-app.txt -r evaluation/requirements.txt
+python -m unittest discover -s evaluation -v
+python evaluation/prepare_release.py ../evaluation-release
+python -m uvicorn main:app --app-dir ../evaluation-release
+```
+
+Open [localhost](http://127.0.0.1:8000/). Deploy only the generated directory to Vercel. Its FastAPI service queries an immutable SQLite database of 19 confusion matrices and split sizes. The release excludes the CSV, notebook and trained model. To update results, rebuild from the training environment and redeploy. The health endpoint checks the row count and split totals. The evaluation endpoint accepts multiples of five from 5 to 95.
+
+## Reproduce the offline demo
 
 In a Python 3.11 virtual environment, run the following from the project root. The app uses pandas, scikit-learn, joblib and Streamlit. No environment variables or external services are required.
 
@@ -13,7 +28,7 @@ python -m unittest -v test_training
 python -m http.server 8000 --bind 127.0.0.1 --directory demo
 ```
 
-Visit [localhost](http://127.0.0.1:8000/). The script drops exact duplicates, then stratifies 302 unique rows into 241 training and 61 test examples with seed 42. A scaler and logistic regression are fitted on the training set. The site uses only `demo/index.html` and aggregate `demo/counts.json`. The test set is small and repeatedly viewing its metrics is exploratory. It cannot establish clinical validity.
+Visit [localhost](http://127.0.0.1:8000/). The script drops exact duplicates, then stratifies 302 unique rows into 241 training and 61 test examples with seed 42. A scaler and logistic regression are fitted on the training set. The offline demo uses only `demo/index.html` and aggregate `demo/counts.json`. The test set is small and repeatedly viewing its metrics is exploratory. It cannot establish clinical validity.
 
 To try a fictional example locally, run `python -m streamlit run app.py` after training. Only load a checkpoint you generated yourself. The trained pipeline is ignored by Git. The original notebook and its broader environment are separate from the app setup.
 

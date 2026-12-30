@@ -1,0 +1,6 @@
+{
+  "framework": "fastapi",
+  "functions": {
+    "main.py": { "includeFiles": "{evaluation.sqlite3,index.html}" }
+  }
+}
