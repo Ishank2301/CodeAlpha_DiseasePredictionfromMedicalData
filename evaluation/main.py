@@ -52,5 +52,5 @@ def evaluation(percent: int = 50):
                tp*1.0/NULLIF(tp+fp,0) AS precision,
                tp*1.0/NULLIF(tp+fn,0) AS recall
         FROM results JOIN split ON split.id=1
-        WHERE percent=? AND tn+fp+fn+tp=test
+        WHERE percent=? AND tn+fp+fn+tp=test AND train>0 AND test>0 AND source>=train+test
     """, (percent,))

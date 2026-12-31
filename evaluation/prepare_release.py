@@ -14,8 +14,27 @@ sys.path.insert(0, str(ROOT))
 from train import evaluate
 
 
+def validate(data):
+    if not (data["source"] >= data["test"] + data["train"] and min(data["train"],data["test"]) > 0):
+        raise ValueError("Invalid split")
+    if [row["percent"] for row in data["rows"]] != list(range(5,100,5)):
+        raise ValueError("Invalid threshold grid")
+    counts = None
+    previous = data["test"]
+    for row in data["rows"]:
+        tn, fp, fn, tp = [row[key] for key in ("tn","fp","fn","tp")]
+        if min(tn,fp,fn,tp) < 0 or tn+fp+fn+tp != data["test"]:
+            raise ValueError("Invalid confusion matrix")
+        if counts is not None and counts != (tn+fp,fn+tp):
+            raise ValueError("Class totals changed")
+        if fp+tp > previous:
+            raise ValueError("Predicted positives increased")
+        counts, previous = (tn+fp,fn+tp), fp+tp
+
+
 def prepare(out: Path):
     _, data = evaluate(pd.read_csv(ROOT / "heart.csv"))
+    validate(data)
     # Require a new directory. Do not copy the repository, notebook, CSV or checkpoint.
     out.mkdir(exist_ok=False, parents=True)
     for name in ["main.py", "requirements.txt", "index.html", "vercel.json", ".python-version"]:

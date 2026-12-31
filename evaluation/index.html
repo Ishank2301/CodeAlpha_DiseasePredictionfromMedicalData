@@ -39,7 +39,7 @@ button:hover{background:#edfaf5}button:focus-visible,input:focus-visible{outline
 <script>
 const byId = id => document.getElementById(id)
 const cut = byId('cut'), reset = byId('reset')
-const format = ratio => ratio === null ? 'N/A' : (ratio*100).toFixed(1)+'%'
+const format = ratio => ratio === null ? 'Undefined' : (ratio*100).toFixed(1)+'%'
 let serial = 0
 let pending
 function clearResults() {
@@ -62,7 +62,7 @@ async function load() {
     byId('acc').textContent = format(row.accuracy)
     byId('prec').textContent = format(row.precision)
     byId('rec').textContent = format(row.recall)
-    byId('source').textContent = row.source+' source rows · '+row.train+' training examples · '+row.test+' test examples'
+    byId('source').textContent = (row.precision === null ? 'Precision is undefined because no examples were predicted positive. ' : '') + row.source+' source rows · '+row.train+' training examples · '+row.test+' test examples'
   } catch {
     if (id===serial) byId('source').textContent = 'Evaluation unavailable. Use Reset to retry.'
   } finally {
