@@ -4,6 +4,15 @@
 
 Move the threshold slider to compare aggregate counts, accuracy, precision and recall on a held-out set of 61 examples. The public application provides no individual predictions. It is an educational model evaluation.
 
+## Next-stage engineering plan
+
+[Engineering roadmap](ROADMAP.md) · Planned work in delivery order
+
+1. Check threshold integrity and display undefined metrics clearly.
+2. Publish a minimal, read-only evaluation bundle through CI.
+3. Report split variation and API latency alongside point estimates.
+4. Add an accessible two-threshold comparison.
+
 ## Run the production service locally
 
 Use Python 3.11 in a virtual environment. From the repository root, run these commands with a fresh release directory.
