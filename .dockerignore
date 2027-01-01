@@ -1,0 +1,10 @@
+**
+!train.py
+!src/preprocess.py
+!src/predict.py
+!evaluation/main.py
+!evaluation/prepare_release.py
+!evaluation/index.html
+!evaluation/requirements.txt
+!evaluation/vercel.json
+!evaluation/.python-version

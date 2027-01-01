@@ -23,10 +23,12 @@ The phases below are planned. Each exit check must pass before the next phase. P
 
 **Keep training and serving separate**
 
-- [ ] Use a multi-stage Dockerfile with Python 3.11 training dependencies confined to a protected builder. Copy only the output of `evaluation/prepare_release.py` into the runtime. Add a Docker Compose service with a read-only filesystem and a health probe.
-- [ ] Run Ruff, `python -m unittest -v test_training` and `python -m unittest discover -s evaluation -v` in GitHub Actions. Check the file allowlist and reject releases containing raw rows, a notebook or a trained checkpoint.
+- [x] Use a multi-stage Dockerfile with Python 3.11 training dependencies confined to a protected builder. Copy only the output of `evaluation/prepare_release.py` into the runtime. Add a Docker Compose service with a read-only filesystem and a health probe.
+- [x] Run Ruff, `python -m unittest -v test_training` and `python -m unittest discover -s evaluation -v` in GitHub Actions. Check the file allowlist and reject releases containing raw rows, a notebook or a trained checkpoint.
 
 **Exit check** — Preview the prepared directory on Vercel. Verify `/api/health` and thresholds 5, 50 and 95. Confirm an off-grid threshold returns 422. If checks fail retain the prior release with its exact client and database.
+
+**Phase 2 delivery** — See [container release](README.md#container-release) for reproducible checks, deployment gates and rollback.
 
 ## Phase 3 · Observability and benchmarking
 

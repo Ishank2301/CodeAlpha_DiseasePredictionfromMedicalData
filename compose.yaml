@@ -1,0 +1,15 @@
+services:
+  evaluation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SOURCE_HASH: "${SOURCE_HASH:-manual}"
+      secrets:
+        - dataset
+    read_only: true
+    tmpfs: [/tmp]
+    ports: ["127.0.0.1:8000:8000"]
+secrets:
+  dataset:
+    file: heart.csv

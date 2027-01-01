@@ -119,3 +119,9 @@ The following classification algorithms were trained and compared:
 ## Notebook and model lab
 
 The notebook explores multiple classifiers. The reproducible demo uses logistic regression and reports the confusion matrix for thresholds from 5% through 95%. Scores refer to the dataset labels and do not estimate individual health risk.
+
+## Container release
+
+Run `SOURCE_HASH=$(sha256sum heart.csv | cut -d" " -f1) docker compose up --build --wait evaluation` from a POSIX shell in the repository root. The authorized input is a BuildKit secret at build time. The digest invalidates cached aggregates when the input changes. With a manual hash, rebuild using `docker compose build --no-cache evaluation` on every change. Open http://localhost:8000/api/health. The read-only service exposes only aggregate statistics. CI checks the complete runtime file list and exercises the HTTP API.
+
+Push and pull requests run CI in GitHub Actions. To publish from the default branch, protect the production environment with reviewers, set VERCEL_TOKEN as a secret and VERCEL_ORG_ID and VERCEL_PROJECT_ID as environment variables, then manually dispatch Verify release. This builds a fresh allowlisted directory and checks Vercel preview health before production. Keep the client and SQLite catalog together. If a prediction or health probe fails, use Vercel rollback to restore the previous deployment.

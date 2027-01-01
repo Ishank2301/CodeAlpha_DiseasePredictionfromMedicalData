@@ -1,0 +1,69 @@
+name: Verify release
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check service and containers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install -r evaluation/requirements.txt httpx ruff pandas scikit-learn
+          ruff check --select E9,F63,F7,F82 evaluation
+          python -m unittest -v test_training
+          python -m unittest discover -s evaluation -v
+          export SOURCE_HASH=$(sha256sum heart.csv | cut -d" " -f1)
+          docker compose up --build -d --wait evaluation
+          trap "docker compose down" EXIT
+          docker compose exec -T evaluation python -c 'from pathlib import Path; assert {str(f) for f in Path().rglob("*") if f.is_file()} == set(["main.py", "index.html", "requirements.txt", ".python-version", "vercel.json", "evaluation.sqlite3"])'
+          curl -fsS http://localhost:8000/api/health
+          curl -fsS http://localhost:8000/api/evaluation?percent=50
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Prepare allowlisted service
+        run: |
+          python -m pip install pandas scikit-learn
+          python evaluation/prepare_release.py "$RUNNER_TEMP/release"
+      - name: Promote only a healthy preview
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${VERCEL_ORG_ID:?}" "${VERCEL_PROJECT_ID:?}" "${VERCEL_TOKEN:?}"
+          cd "$RUNNER_TEMP/release"
+          npm install -g vercel@69.11.0
+          url=$(vercel deploy --yes --token "$VERCEL_TOKEN")
+          vercel curl /api/health --deployment "$url" --token "$VERCEL_TOKEN" -- -fsS | python -c 'import json,sys; assert isinstance(json.load(sys.stdin),dict)'
+          vercel deploy --prod --yes --token "$VERCEL_TOKEN"
