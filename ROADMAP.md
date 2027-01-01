@@ -12,10 +12,12 @@ The phases below are planned. Each exit check must pass before the next phase. P
 
 **Make evaluation failures explicit**
 
-- [ ] Extend `evaluation/prepare_release.py` with invariants across thresholds. Class totals must remain constant, predicted positives must never increase as the threshold rises and each matrix must sum to the holdout size.
-- [ ] `evaluation/main.py` uses SQL nulls for undefined ratios. Add an explicit unavailable state in the client, clear stale results on 503 and ensure a slow earlier response cannot overwrite a newer slider value.
+- [x] Extend `evaluation/prepare_release.py` with invariants across thresholds. Class totals must remain constant, predicted positives must never increase as the threshold rises and each matrix must sum to the holdout size.
+- [x] `evaluation/main.py` uses SQL nulls for undefined ratios. Add an explicit unavailable state in the client, clear stale results on 503 and ensure a slow earlier response cannot overwrite a newer slider value.
 
 **Exit check** — Extend `evaluation/test_evaluation.py` with an empty predicted-positive set, damaged split metadata, invalid step size and out-of-order requests. All 19 valid thresholds must still match offline counts.
+
+**Phase 1 verification** — Checked evaluation totals across thresholds and improved undefined metrics and stale result handling. Export tests, aggregate API checks and mobile Chrome.
 
 ## Phase 2 · Production infrastructure and CI/CD
 
